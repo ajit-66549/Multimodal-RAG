@@ -8,6 +8,10 @@ const statusLabels = {
   failed: "Needs attention",
 };
 
+const createId = () =>
+  globalThis.crypto?.randomUUID?.() ??
+  `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
 function StatusBadge({ status }) {
   const normalized = status || "uploaded";
   return (
@@ -132,18 +136,18 @@ function App() {
       setQuestion("");
       setMessages((current) => [
         ...current,
-        { id: crypto.randomUUID(), role: "user", content: submittedQuestion },
+        { id: createId(), role: "user", content: submittedQuestion },
       ]);
 
       const response = await api.post("/chat", null, {
-        params: { question: submittedQuestion, top_k: 5, document_id: [selectedDocument] },
+        params: { question: submittedQuestion, top_k: 5, document_id: selectedDocument },
       });
 
       const responseSources = response.data.sources || [];
       setMessages((current) => [
         ...current,
         {
-          id: crypto.randomUUID(),
+          id: createId(),
           role: "assistant",
           content: response.data.answer,
           sources: responseSources,
