@@ -521,6 +521,24 @@ th {
   color: #26324b;
   background: #eef2ff;
 }
+.button-danger {
+  color: #b42318;
+  background: #fee4e2;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.button-danger:hover:not(:disabled) {
+  background: #fecdca;
+  box-shadow: 0 6px 18px rgba(180, 35, 24, 0.18);
+}
+.action-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 .empty-state {
   border: 1px dashed #cbd5e1;
   border-radius: 20px;

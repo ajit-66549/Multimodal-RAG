@@ -26,6 +26,7 @@ function App() {
   const [file, setFile] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [ingestingId, setIngestingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   const [notice, setNotice] = useState(null);
 
   const [question, setQuestion] = useState("");
@@ -82,6 +83,21 @@ function App() {
       showNotice("error", "Ingestion failed. Please retry or inspect backend logs.");
     } finally {
       setIngestingId(null);
+    }
+  };
+
+  const deleteDocument = async (documentId) => {
+    if (!window.confirm("Delete this document and all its chunks? This cannot be undone.")) return;
+    try {
+      setDeletingId(documentId);
+      await api.delete(`/documents/${documentId}`);
+      await fetchDocuments();
+      showNotice("success", "Document deleted successfully.");
+    } catch (error) {
+      console.error(error);
+      showNotice("error", "Failed to delete document. Please try again.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -355,9 +371,23 @@ function App() {
                     <td>{doc.chunk_count || 0}</td>
                     <td>{new Date(doc.created_at).toLocaleString()}</td>
                     <td>
-                      <button className="button button-small" onClick={() => processDocument(doc.id)} disabled={doc.status === "ready" || doc.status === "processing" || ingestingId === doc.id}>
-                        {ingestingId === doc.id ? "Ingesting..." : doc.status === "ready" ? "Ingested" : "Ingest"}
-                      </button>
+                      <div className="action-cell">
+                        <button
+                          className="button button-small"
+                          onClick={() => processDocument(doc.id)}
+                          disabled={doc.status === "ready" || doc.status === "processing" || ingestingId === doc.id || deletingId === doc.id}
+                        >
+                          {ingestingId === doc.id ? "Ingesting…" : doc.status === "ready" ? "Ingested" : "Ingest"}
+                        </button>
+                        <button
+                          className="button button-small button-danger"
+                          onClick={() => deleteDocument(doc.id)}
+                          disabled={ingestingId === doc.id || deletingId === doc.id}
+                          title="Delete document"
+                        >
+                          {deletingId === doc.id ? "Deleting…" : "Delete"}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
